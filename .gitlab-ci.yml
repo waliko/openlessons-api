@@ -1,0 +1,37 @@
+variables:
+    REGISTRY: registry.gitlab.com
+    TAG: openlessons/${CI_PROJECT_NAME}:$CI_COMMIT_SHORT_SHA
+    PROJECT_NAME: openlessons
+    DB: api
+    DB_URL: postgresql://${PG_USER}:${PG_PASS}@openlessons-db:5432/${DB}
+
+stages:
+    - Linter
+    - Build
+    - Deploy
+
+run_linter:
+    stage: Linter
+    script:
+        - pylint -d C0301 app.py
+    allow_failure: true
+
+build_image:
+    stage: Build
+    before_script:
+        - docker info
+        - echo $TOKEN | docker login $REGISTRY -u waliko --password-stdin
+    script:
+        - docker build -t ${REGISTRY}/${TAG} .
+        - docker push ${REGISTRY}/${TAG}
+
+run_deploy:
+    stage: Deploy
+    script:
+        - TAG=${REGISTRY}/${TAG} 
+          PG_PASS=$PG_PASS 
+          PG_USER=$PG_USER 
+          DB=$DB 
+          PROJECT_NAME=$PROJECT_NAME 
+          DB_URL=$DB_URL 
+          docker compose up -d --force-recreate

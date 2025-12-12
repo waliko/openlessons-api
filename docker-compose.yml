@@ -1,11 +1,11 @@
 services:
   api:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: ${TAG}
     container_name: "${PROJECT_NAME}-backend"
+    environment:
+      DB_URL: "${DB_URL}"
     ports:
-      - 8080:8080
+      - 9080:8080
     depends_on:
       postgres:
         condition: service_healthy
@@ -31,4 +31,5 @@ services:
 
 volumes:
   pg_data:
+
 
